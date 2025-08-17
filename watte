@@ -1,0 +1,365 @@
+import React from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MapPin, Phone, Clock, Instagram, Menu as MenuIcon, Mail, ChevronRight } from "lucide-react";
+
+// --- Utility ---
+const FadeIn = ({ children, delay = 0 }) => (
+  <motion.div initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay }}>
+    {children}
+  </motion.div>
+);
+
+export default function WatteWebsite() {
+  const navItems = [
+    { id: "home", label: "ホーム" },
+    { id: "menu", label: "メニュー" },
+    { id: "news", label: "お知らせ" },
+    { id: "gallery", label: "ギャラリー" },
+    { id: "access", label: "アクセス" },
+    { id: "reserve", label: "ご予約" },
+  ];
+
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-b from-amber-50 via-white to-white text-neutral-900">
+      <Header navItems={navItems} onNavigate={scrollTo} />
+      <main>
+        <Hero onReserve={() => scrollTo("reserve")} />
+        <About />
+        <MenuSection />
+        <News />
+        <Gallery />
+        <Access />
+        <Reserve />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Header({ navItems, onNavigate }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <header className="sticky top-0 z-50 backdrop-blur bg-white/70 border-b">
+      <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-200 font-semibold">W</span>
+          <div className="leading-tight">
+            <div className="font-extrabold tracking-wide text-xl">watte</div>
+            <div className="text-xs text-neutral-500">生パスタとカフェの小さなレストラン</div>
+          </div>
+        </div>
+        <nav className="hidden md:flex items-center gap-6">
+          {navItems.map((n) => (
+            <button key={n.id} className="text-sm text-neutral-700 hover:text-neutral-900" onClick={() => onNavigate(n.id)}>
+              {n.label}
+            </button>
+          ))}
+          <Button className="rounded-2xl" onClick={() => onNavigate("reserve")}>予約する</Button>
+        </nav>
+        <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="menu">
+          <MenuIcon className="h-6 w-6" />
+        </button>
+      </div>
+      {open && (
+        <div className="md:hidden border-t bg-white">
+          {navItems.map((n) => (
+            <button key={n.id} className="block w-full text-left px-4 py-3 hover:bg-amber-50" onClick={() => { setOpen(false); onNavigate(n.id); }}>
+              {n.label}
+            </button>
+          ))}
+          <div className="px-4 pb-3">
+            <Button className="w-full rounded-2xl" onClick={() => { setOpen(false); onNavigate("reserve"); }}>予約する</Button>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function Hero({ onReserve }) {
+  return (
+    <section id="home" className="relative">
+      <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(251,191,36,0.15),transparent_40%),radial-gradient(circle_at_80%_20%,rgba(251,146,60,0.15),transparent_40%)]" />
+      </div>
+      <div className="mx-auto max-w-6xl px-4 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center">
+        <FadeIn>
+          <h1 className="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
+            もちっと生パスタ、<br className="hidden sm:block" />
+            心ほどける時間。
+          </h1>
+        </FadeIn>
+        <FadeIn delay={0.1}>
+          <p className="text-neutral-700 mt-4 md:mt-0">
+            「watte」は、手づくりソースと生パスタにこだわる小さなカフェレストラン。季節の食材を使った限定メニューや、自家製スイーツ、香り高いコーヒーをご用意しています。
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button className="rounded-2xl" onClick={onReserve}>
+              予約する <ChevronRight className="ml-1 h-4 w-4" />
+            </Button>
+            <a href="#menu" onClick={(e)=>{e.preventDefault(); document.getElementById("menu").scrollIntoView({behavior:"smooth"});}} className="text-sm underline-offset-4 hover:underline">
+              メニューを見る
+            </a>
+          </div>
+        </FadeIn>
+      </div>
+      <div className="mx-auto max-w-6xl px-4 grid grid-cols-3 md:grid-cols-6 gap-3 pb-8">
+        {["pasta1","pasta2","pasta3","dessert","coffee","interior"].map((k, i) => (
+          <FadeIn key={k} delay={0.05 * i}>
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-sm">
+              <img
+                alt="watte sample"
+                className="h-full w-full object-cover"
+                src={`https://images.unsplash.com/photo-${[
+                  "1526318472351-c75fcf070305", // pasta
+                  "1512058564366-18510be2db19", // pasta
+                  "1504754524776-8f4f37790ca0", // pasta
+                  "1514516870926-2059896b93fd", // dessert
+                  "1504753793650-d4a2b783c15e", // coffee
+                  "1524070960434-8a4471a6bc54", // interior
+                ][i]}?auto=format&fit=crop&w=900&q=60`}
+              />
+            </div>
+          </FadeIn>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-16">
+      <div className="grid md:grid-cols-2 gap-10 items-center">
+        <FadeIn>
+          <div className="rounded-3xl overflow-hidden shadow">
+            <img className="w-full h-full object-cover" alt="about watte" src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=1200&q=60" />
+          </div>
+        </FadeIn>
+        <FadeIn delay={0.1}>
+          <h2 className="text-2xl md:text-3xl font-bold">watteについて</h2>
+          <p className="mt-3 text-neutral-700">
+            生パスタの“もっちり”食感を活かした創作パスタを中心に、スープやサラダ、スイーツまで手づくりにこだわっています。ゆったりと流れる音楽と、木の温もりを感じる落ち着いた空間で、肩の力を抜いてお過ごしください。
+          </p>
+          <ul className="mt-6 grid sm:grid-cols-3 gap-3 text-sm">
+            {[
+              { icon: <Clock className="h-4 w-4" />, text: "平日ランチあり" },
+              { icon: <Phone className="h-4 w-4" />, text: "お一人様歓迎" },
+              { icon: <Instagram className="h-4 w-4" />, text: "季節限定メニュー" },
+            ].map((f, i) => (
+              <li key={i} className="flex items-center gap-2 rounded-2xl border p-3">
+                {f.icon}
+                <span>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+function MenuSection() {
+  const items = [
+    { name: "わさびクリームのしょうゆパスタ", desc: "ツンと香るわさびをまろやかなクリームで包みました", price: "¥1,180" },
+    { name: "トマトカルボナーラ", desc: "トマトの酸味とベーコンの旨味を濃厚ソースで", price: "¥1,180" },
+    { name: "小海老とブロッコリーのジェノベーゼ", desc: "バジル香る定番の緑ソース", price: "¥1,280" },
+    { name: "自家製ティラミス", desc: "食後にぴったりの甘さ控えめ", price: "¥580" },
+    { name: "ブレンドコーヒー", desc: "食後は香り高い一杯を", price: "¥480" },
+  ];
+  return (
+    <section id="menu" className="bg-amber-50/40">
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <FadeIn>
+          <h2 className="text-2xl md:text-3xl font-bold">メニュー（例）</h2>
+          <p className="mt-2 text-neutral-700 text-sm">実際の価格や内容は店頭でご確認ください。季節限定メニューもございます。</p>
+        </FadeIn>
+        <div className="mt-6 grid md:grid-cols-2 gap-4">
+          {items.map((m, i) => (
+            <FadeIn key={m.name} delay={0.05 * i}>
+              <Card className="rounded-3xl">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg">{m.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-neutral-600">{m.desc}</p>
+                  <div className="mt-3 font-semibold">{m.price}</div>
+                </CardContent>
+              </Card>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function News() {
+  const posts = [
+    { date: "2025.08.01", title: "夏の冷製パスタはじめました", body: "トマトとモッツァレラの冷製カッペリーニをご用意しています。" },
+    { date: "2025.07.10", title: "テイクアウト一部再開", body: "パスタ数種とスイーツが対象です。店頭またはお電話でどうぞ。" },
+    { date: "2025.06.20", title: "臨時休業のお知らせ", body: "機器メンテナンスのため6/25(水)はお休みします。" },
+  ];
+  return (
+    <section id="news" className="mx-auto max-w-6xl px-4 py-16">
+      <FadeIn>
+        <h2 className="text-2xl md:text-3xl font-bold">お知らせ</h2>
+      </FadeIn>
+      <div className="mt-6 grid md:grid-cols-3 gap-4">
+        {posts.map((p, i) => (
+          <FadeIn key={i} delay={0.05 * i}>
+            <Card className="rounded-3xl h-full">
+              <CardHeader className="pb-1">
+                <CardTitle className="text-base">{p.title}</CardTitle>
+                <div className="text-xs text-neutral-500">{p.date}</div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-neutral-700">{p.body}</p>
+              </CardContent>
+            </Card>
+          </FadeIn>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Gallery() {
+  const pics = [
+    "photo-1540914124281-342587941389", // pasta twirl
+    "photo-1526318472351-c75fcf070305", // pasta
+    "photo-1514516870926-2059896b93fd", // dessert
+    "photo-1504753793650-d4a2b783c15e", // coffee
+    "photo-1524070960434-8a4471a6bc54", // interior
+    "photo-1514933651103-005eec06c04b", // kitchen
+  ];
+  return (
+    <section id="gallery" className="bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <FadeIn>
+          <h2 className="text-2xl md:text-3xl font-bold">ギャラリー</h2>
+        </FadeIn>
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-3">
+          {pics.map((id, i) => (
+            <FadeIn key={id} delay={0.03 * i}>
+              <div className="aspect-[4/3] overflow-hidden rounded-2xl border">
+                <img className="h-full w-full object-cover" alt="gallery" src={`https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=60`} />
+              </div>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Access() {
+  return (
+    <section id="access" className="bg-amber-50/40">
+      <div className="mx-auto max-w-6xl px-4 py-16">
+        <FadeIn>
+          <h2 className="text-2xl md:text-3xl font-bold">アクセス</h2>
+        </FadeIn>
+        <div className="mt-6 grid md:grid-cols-2 gap-6">
+          <FadeIn>
+            <div className="rounded-3xl border p-5 space-y-4">
+              <div className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 mt-0.5" />
+                <div>
+                  <div className="font-semibold">〒000-0000 大阪市○○区○○ 0-0 watte</div>
+                  <div className="text-sm text-neutral-600">※実際の住所に置き換えてください</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Phone className="h-5 w-5" />
+                <div className="font-semibold">00-0000-0000</div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Clock className="h-5 w-5 mt-0.5" />
+                <div className="text-sm">
+                  <div><span className="font-semibold">営業時間</span>（例）：11:30–16:30 / 18:30–22:30</div>
+                  <div>定休日：土・日・祝（例）</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Instagram className="h-5 w-5" />
+                <a className="underline underline-offset-4" href="#" onClick={(e)=>e.preventDefault()}>Instagram</a>
+              </div>
+            </div>
+          </FadeIn>
+          <FadeIn delay={0.05}>
+            <div className="rounded-3xl overflow-hidden border aspect-video">
+              {/* Map placeholder. Replace src with your Google Map embed URL */}
+              <iframe
+                title="map"
+                className="h-full w-full"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=135.0%2C34.6%2C135.6%2C34.8&layer=mapnik"
+                loading="lazy"
+              />
+            </div>
+          </FadeIn>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Reserve() {
+  return (
+    <section id="reserve" className="mx-auto max-w-6xl px-4 py-16">
+      <FadeIn>
+        <h2 className="text-2xl md:text-3xl font-bold">ご予約・お問い合わせ</h2>
+      </FadeIn>
+      <div className="mt-6 grid md:grid-cols-2 gap-6">
+        <FadeIn>
+          <Card className="rounded-3xl">
+            <CardHeader>
+              <CardTitle>お電話でのご予約</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-neutral-700">混雑状況によりお電話が繋がりにくい場合がございます。</p>
+              <a href="tel:0000000000" className="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><Phone className="h-4 w-4" /> 00-0000-0000</a>
+            </CardContent>
+          </Card>
+        </FadeIn>
+        <FadeIn delay={0.05}>
+          <Card className="rounded-3xl">
+            <CardHeader>
+              <CardTitle>メールでのお問い合わせ</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form className="space-y-3" onSubmit={(e)=>{ e.preventDefault(); alert('送信しました。内容はダミーです。'); }}>
+                <div className="grid grid-cols-2 gap-3">
+                  <input required placeholder="お名前" className="rounded-2xl border px-3 py-2" />
+                  <input required placeholder="メールアドレス" type="email" className="rounded-2xl border px-3 py-2" />
+                </div>
+                <textarea required placeholder="お問い合わせ内容" className="rounded-2xl border px-3 py-2 w-full h-28" />
+                <Button type="submit" className="rounded-2xl inline-flex items-center gap-2">
+                  <Mail className="h-4 w-4" /> 送信する
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t">
+      <div className="mx-auto max-w-6xl px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-3">
+        <div className="text-sm text-neutral-600">© {new Date().getFullYear()} watte</div>
+        <div className="text-sm">本サイトはサンプルです。実際の情報に置き換えてご利用ください。</div>
+      </div>
+    </footer>
+  );
+}
